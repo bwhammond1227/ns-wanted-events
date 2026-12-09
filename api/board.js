@@ -17,7 +17,7 @@
 // is set the server re-resolves the profile from the FID via Neynar, so
 // display names and avatars cannot be spoofed from the client.
 
-const KEY = "board:v1";
+const KEY = "board:v2";
 const THRESHOLD = 5;
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const NEYNAR = "https://api.neynar.com/v2/farcaster";
@@ -39,7 +39,7 @@ function seed() {
     sample: true,
     poster,
     created_at: now - ageDays * 24 * 60 * 60 * 1000,
-    votes: SAMPLE_VOTERS.slice(0, voteCount),
+    votes: [],
     claim: null
   });
   return {
