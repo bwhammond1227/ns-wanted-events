@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NS Wanted Events</title>
+<meta name="description" content="Post an event you want to happen at Network School. The community votes I'm in, and at 5 votes anyone can claim it and make it real.">
+<meta property="og:title" content="NS Wanted Events">
+<meta property="og:description" content="Events NS members want to happen. Vote I'm in, and at 5 it becomes real.">
+<meta property="og:image" content="https://ns-wanted-events.vercel.app/embed.png">
+<meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://ns-wanted-events.vercel.app/embed.png","button":{"title":"See the board","action":{"type":"launch_miniapp","name":"NS Wanted Events","url":"https://ns-wanted-events.vercel.app/","splashImageUrl":"https://ns-wanted-events.vercel.app/splash.png","splashBackgroundColor":"#7959FF"}}}'>
+<style>
+  :root{
+    --purple:#7959FF; --deep:#5B3DF0; --ink:#17131f; --muted:#6f6a80;
+    --line:#e8e4f5; --bg:#fbfaff; --card:#ffffff; --soft:#f1edff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#f2f0fa; --muted:#a49ec2; --line:#2e2a45; --bg:#12101d; --card:#1c1930; --soft:#28224a; }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:520px; margin:0 auto; padding:18px 16px 40px; }
+  header{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  h1{ font-size:22px; margin:0; letter-spacing:-.02em; }
+  .sub{ color:var(--muted); font-size:13.5px; margin:4px 0 0; line-height:1.45; }
+  .me{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted);
+    background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 12px 5px 6px; white-space:nowrap; }
+  .me img,.me .init{ width:26px; height:26px; border-radius:50%; object-fit:cover; }
+  .me .init{ background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; }
+  form.post{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; margin:18px 0 8px; }
+  form.post input{ width:100%; border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    border-radius:12px; padding:12px 13px; font-size:15px; margin-bottom:9px; outline:none; }
+  form.post input:focus{ border-color:var(--purple); }
+  .btn{ appearance:none; border:0; cursor:pointer; font-weight:700; border-radius:999px;
+    padding:12px 20px; font-size:15px; background:var(--purple); color:#fff; width:100%; }
+  .btn:active{ transform:scale(.985); }
+  .btn.ghost{ background:var(--soft); color:var(--deep); width:auto; padding:9px 16px; font-size:13.5px; }
+  @media (prefers-color-scheme: dark){ .btn.ghost{ color:#c9bcff; } }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:15px 15px 13px; margin-top:12px; }
+  .card.ready{ border-color:var(--purple); box-shadow:0 0 0 1px var(--purple); }
+  .title{ font-size:16.5px; font-weight:700; line-height:1.3; }
+  .details{ color:var(--muted); font-size:13.5px; margin-top:3px; line-height:1.45; }
+  .poster{ display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted); margin-top:9px; }
+  .poster img,.poster .init{ width:20px; height:20px; border-radius:50%; object-fit:cover; }
+  .poster .init{ background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+  .sample{ font-size:10.5px; font-weight:800; letter-spacing:.08em; color:var(--deep);
+    background:var(--soft); border-radius:6px; padding:2px 6px; margin-left:4px; }
+  @media (prefers-color-scheme: dark){ .sample{ color:#c9bcff; } }
+  .row{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .stack{ display:flex; }
+  .stack img,.stack .init{ width:28px; height:28px; border-radius:50%; object-fit:cover; border:2px solid var(--card); margin-left:-8px; }
+  .stack img:first-child,.stack .init:first-child{ margin-left:0; }
+  .stack .init{ background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+  .count{ font-size:13.5px; font-weight:600; }
+  .count .dim{ color:var(--muted); font-weight:500; }
+  .vote{ margin-left:auto; appearance:none; border:0; cursor:pointer; font-weight:700; font-size:14px;
+    border-radius:999px; padding:10px 18px; background:var(--soft); color:var(--deep); }
+  @media (prefers-color-scheme: dark){ .vote{ color:#c9bcff; } }
+  .vote.in{ background:var(--purple); color:#fff; }
+  .status{ font-size:13px; font-weight:700; margin-top:11px; }
+  .status.ready-t{ color:var(--deep); }
+  @media (prefers-color-scheme: dark){ .status.ready-t{ color:#c9bcff; } }
+  .status.happening{ color:#0a8a4d; }
+  .actions{ display:flex; gap:8px; margin-top:11px; }
+  .claimform{ margin-top:11px; border-top:1px dashed var(--line); padding-top:11px; display:none; }
+  .claimform.open{ display:block; }
+  .claimform input{ width:100%; border:1px solid var(--line); background:var(--bg); color:var(--ink);
+    border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:8px; outline:none; }
+  .claimform .two{ display:flex; gap:8px; }
+  .empty{ color:var(--muted); text-align:center; padding:34px 0; font-size:14px; }
+  #toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--bg); font-size:14px; font-weight:600; padding:11px 18px;
+    border-radius:999px; opacity:0; pointer-events:none; transition:.25s; max-width:88vw; text-align:center; }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .err{ color:#d33; font-size:13px; margin-top:8px; min-height:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>NS Wanted Events</h1>
+      <p class="sub">Post an event you want to happen. Tap <b>I'm in</b> on the ones you'd show up to. At 5, it's Ready — anyone can claim it and set a date.</p>
+    </div>
+    <div class="me" id="me"><span class="init">?</span><span>Guest</span></div>
+  </header>
+
+  <form class="post" id="postForm">
+    <input id="postTitle" maxlength="90" placeholder="What do you want to happen?" autocomplete="off">
+    <input id="postDetails" maxlength="140" placeholder="One line of detail (optional)" autocomplete="off">
+    <button class="btn" type="submit">Post this want</button>
+    <div class="err" id="postErr"></div>
+  </form>
+
+  <div id="board"><div class="empty">Loading the board…</div></div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+import { sdk } from "https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk@0.4.0/+esm";
+
+const THRESHOLD = 5;
+let me = null;          // {fid, username, display_name, pfp_url}
+let wants = [];
+let claimingId = null;
+
+function guestIdentity() {
+  let g = null;
+  try { g = JSON.parse(localStorage.getItem("nswe_guest") || "null"); } catch (e) {}
+  if (!g) {
+    g = { fid: -(1000 + Math.floor(Math.random() * 900000)), username: "guest", display_name: "Guest", pfp_url: "" };
+    try { localStorage.setItem("nswe_guest", JSON.stringify(g)); } catch (e) {}
+  }
+  return g;
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function avatar(p, cls) {
+  if (p && p.pfp_url) return '<img class="' + (cls || "") + '" src="' + esc(p.pfp_url) + '" alt="">';
+  const n = ((p && (p.display_name || p.username)) || "?").trim().slice(0, 1).toUpperCase();
+  return '<span class="init ' + (cls || "") + '">' + esc(n) + "</span>";
+}
+
+function renderMe() {
+  const el = document.getElementById("me");
+  if (me && me.fid > 0) {
+    el.innerHTML = avatar(me) + "<span>@" + esc(me.username) + "</span>";
+  } else {
+    el.innerHTML = '<span class="init">?</span><span>Guest</span>';
+  }
+}
+
+function fmtDate(d, t) {
+  try {
+    const dt = new Date(d + "T" + (t || "12:00"));
+    return dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) +
+      " · " + dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  } catch (e) { return d + " " + t; }
+}
+
+function render() {
+  renderMe();
+  const board = document.getElementById("board");
+  if (!wants.length) {
+    board.innerHTML = '<div class="empty">Nothing on the board yet. Post the first want.</div>';
+    return;
+  }
+  board.innerHTML = wants.map(w => {
+    const mine = me && w.votes.some(v => v.fid === me.fid);
+    const stack = w.votes.slice(0, 6).map(v => avatar(v)).join("");
+    let status = "";
+    if (w.status === "happening" && w.claim) {
+      status = '<div class="status happening">Happening · ' + esc(fmtDate(w.claim.date, w.claim.time)) +
+        (w.claim.place ? " · " + esc(w.claim.place) : "") + "<br><span style='font-weight:500;color:var(--muted)'>Organized by @" +
+        esc(w.claim.by.username) + " · " + w.vote_count + " in</span></div>";
+    } else if (w.status === "ready") {
+      status = '<div class="status ready-t">READY — nobody has claimed it yet.</div>';
+    }
+    let actions = "";
+    if (w.status === "ready") {
+      actions = '<div class="actions"><button class="btn ghost" data-claim="' + w.id + '">Claim it and set a date</button>' +
+        '<button class="btn ghost" data-cast="' + w.id + '">Cast it</button></div>' +
+        '<div class="claimform" id="cf-' + w.id + '">' +
+        '<div class="two"><input type="date" id="cd-' + w.id + '"><input type="time" id="ct-' + w.id + '"></div>' +
+        '<input type="text" id="cp-' + w.id + '" maxlength="80" placeholder="Place (optional)">' +
+        '<button class="btn" data-doclaim="' + w.id + '">Make it happen</button></div>';
+    } else if (w.status === "happening") {
+      actions = '<div class="actions"><button class="btn ghost" data-cast="' + w.id + '">Cast it</button></div>';
+    } else {
+      actions = '<div class="actions"><button class="btn ghost" data-cast="' + w.id + '">Cast it</button></div>';
+    }
+    return '<div class="card' + (w.status === "ready" ? " ready" : "") + '">' +
+      '<div class="title">' + esc(w.title) + (w.sample ? '<span class="sample">SAMPLE</span>' : "") + "</div>" +
+      (w.details ? '<div class="details">' + esc(w.details) + "</div>" : "") +
+      '<div class="poster">' + avatar(w.poster) + "<span>wanted by @" + esc(w.poster.username) + "</span></div>" +
+      '<div class="row"><div class="stack">' + stack + '</div>' +
+      '<div class="count">' + w.vote_count + " / " + THRESHOLD + ' <span class="dim">I\'m in</span></div>' +
+      '<button class="vote' + (mine ? " in" : "") + '" data-vote="' + w.id + '">' + (mine ? "✓ You're in" : "I'm in") + "</button></div>" +
+      status + actions + "</div>";
+  }).join("");
+
+  board.querySelectorAll("[data-vote]").forEach(b => b.addEventListener("click", () => vote(b.getAttribute("data-vote"))));
+  board.querySelectorAll("[data-claim]").forEach(b => b.addEventListener("click", () => {
+    const f = document.getElementById("cf-" + b.getAttribute("data-claim"));
+    if (f) f.classList.toggle("open");
+  }));
+  board.querySelectorAll("[data-doclaim]").forEach(b => b.addEventListener("click", () => claim(b.getAttribute("data-doclaim"))));
+  board.querySelectorAll("[data-cast]").forEach(b => b.addEventListener("click", () => castWant(b.getAttribute("data-cast"))));
+}
+
+async function api(payload) {
+  const r = await fetch("/api/board", {
+    method: payload ? "POST" : "GET",
+    headers: { "Content-Type": "application/json" },
+    body: payload ? JSON.stringify(payload) : undefined
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
+
+async function load() {
+  try {
+    const data = await api(null);
+    wants = data.wants || [];
+    render();
+  } catch (e) {
+    document.getElementById("board").innerHTML = '<div class="empty">The board did not load. Pull to retry.</div>';
+  }
+}
+
+async function vote(id) {
+  try {
+    const data = await api({ action: "vote", id, user: me });
+    const i = wants.findIndex(w => w.id === id);
+    const was = wants[i];
+    wants[i] = data.want;
+    wants.sort((a, b) => b.vote_count - a.vote_count || a.created_at - b.created_at);
+    render();
+    if (data.want.status === "ready" && was && was.status === "gathering") {
+      toast("It's READY — someone can claim it now.");
+    } else if (!data.want.votes.some(v => me && v.fid === me.fid)) {
+      toast("You're out.");
+    }
+  } catch (e) { toast(e.message); }
+}
+
+async function claim(id) {
+  const date = document.getElementById("cd-" + id).value;
+  const time = document.getElementById("ct-" + id).value;
+  const place = document.getElementById("cp-" + id).value;
+  if (!date || !time) { toast("Pick a date and time first."); return; }
+  try {
+    const data = await api({ action: "claim", id, date, time, place, user: me });
+    const i = wants.findIndex(w => w.id === id);
+    wants[i] = data.want;
+    render();
+    toast("It's happening. Cast it so people know.");
+  } catch (e) { toast(e.message); }
+}
+
+async function castWant(id) {
+  const w = wants.find(x => x.id === id);
+  if (!w) return;
+  const origin = location.origin;
+  const shareUrl = origin + "/api/share?id=" + encodeURIComponent(id);
+  const text = w.status === "happening"
+    ? "It's happening: " + w.title + " — " + fmtDate(w.claim.date, w.claim.time) + ". I'm in. Are you?"
+    : w.status === "ready"
+      ? "READY on NS Wanted Events: " + w.title + " got 5 I'm ins. Who is organizing it?"
+      : "I want this to happen at @ns: " + w.title + " (" + w.vote_count + "/5 I'm in). Vote it real:";
+  try {
+    await sdk.actions.composeCast({ text, embeds: [shareUrl] });
+  } catch (e) {
+    const url = "https://warpcast.com/~/compose?text=" + encodeURIComponent(text) +
+      "&embeds[]=" + encodeURIComponent(shareUrl);
+    try { await sdk.actions.openUrl(url); } catch (e2) { window.open(url, "_blank"); }
+  }
+}
+
+document.getElementById("postForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const titleEl = document.getElementById("postTitle");
+  const detailsEl = document.getElementById("postDetails");
+  const errEl = document.getElementById("postErr");
+  errEl.textContent = "";
+  try {
+    const data = await api({ action: "post", title: titleEl.value, details: detailsEl.value, user: me });
+    wants.unshift(data.want);
+    wants.sort((a, b) => b.vote_count - a.vote_count || a.created_at - b.created_at);
+    titleEl.value = ""; detailsEl.value = "";
+    render();
+    toast("Posted. Cast it to gather votes.");
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+});
+
+(async function init() {
+  me = guestIdentity();
+  renderMe();
+  load();
+  try {
+    const inApp = await sdk.isInMiniApp();
+    if (inApp) {
+      const ctx = await sdk.context;
+      if (ctx && ctx.user) {
+        me = {
+          fid: ctx.user.fid,
+          username: ctx.user.username || "user",
+          display_name: ctx.user.displayName || ctx.user.username || "User",
+          pfp_url: ctx.user.pfpUrl || ""
+        };
+        renderMe();
+        render();
+      }
+    }
+  } catch (e) { /* browser guest mode */ }
+  try { await sdk.actions.ready(); } catch (e) {}
+})();
+</script>
+</body>
+</html>
