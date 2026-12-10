@@ -23,7 +23,7 @@
   .wrap{ max-width:520px; margin:0 auto; padding:18px 16px 40px; }
   header{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
   h1{ font-size:22px; margin:0; letter-spacing:-.02em; }
-  .sub{ color:var(--muted); font-size:13.5px; margin:4px 0 0; line-height:1.45; }
+  .sub{ color:var(--muted); font-size:13.5px; margin:6px 0 12px; line-height:1.45; }
   .me{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted);
     background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 12px 5px 6px; white-space:nowrap; }
   .me img,.me .init{ width:26px; height:26px; border-radius:50%; object-fit:cover; }
@@ -79,12 +79,10 @@
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <h1>NS Wanted Events</h1>
-      <p class="sub">Post an event you want to happen. Tap <b>I'm in</b> on the ones you'd show up to. At 5, it's Ready — anyone can claim it and set a date.</p>
-    </div>
+    <h1>NS Wanted Events</h1>
     <div class="me" id="me"><span class="init">?</span><span>Guest</span></div>
   </header>
+  <p class="sub">Post an event you want to happen. Tap <b>I'm in</b> on the ones you'd show up to. At 5, it's Ready — anyone can claim it and set a date.</p>
 
   <form class="post" id="postForm">
     <input id="postTitle" maxlength="90" placeholder="What do you want to happen?" autocomplete="off">
