@@ -48,10 +48,14 @@
     background:var(--soft); border-radius:6px; padding:2px 6px; margin-left:4px; }
   @media (prefers-color-scheme: dark){ .sample{ color:#c9bcff; } }
   .row{ display:flex; align-items:center; gap:10px; margin-top:12px; }
-  .stack{ display:flex; }
-  .stack img,.stack .init{ width:28px; height:28px; border-radius:50%; object-fit:cover; border:2px solid var(--card); margin-left:-8px; }
-  .stack img:first-child,.stack .init:first-child{ margin-left:0; }
-  .stack .init{ background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+  .stack{ display:flex; align-items:center; }
+  .stack .voter{ margin-left:-9px; border:none; background:none; padding:0; cursor:pointer; border-radius:50%; line-height:0; }
+  .stack .voter:first-child{ margin-left:0; }
+  .stack .voter img,.stack .voter .init{ width:30px; height:30px; border-radius:50%; object-fit:cover; border:2px solid var(--card); }
+  .stack .voter .init{ background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+  .stack .more{ margin-left:7px; font-size:12px; color:var(--muted); font-weight:600; }
+  .names{ font-size:12px; color:var(--muted); margin-top:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .names button{ background:none; border:none; padding:0; color:inherit; font:inherit; cursor:pointer; }
   .count{ font-size:13.5px; font-weight:600; }
   .count .dim{ color:var(--muted); font-weight:500; }
   .vote{ margin-left:auto; appearance:none; border:0; cursor:pointer; font-weight:700; font-size:14px;
@@ -125,10 +129,17 @@ function esc(s) {
 }
 
 function avatar(p, cls) {
-  if (p && p.pfp_url) return '<img class="' + (cls || "") + '" src="' + esc(p.pfp_url) + '" alt="">';
   const n = ((p && (p.display_name || p.username)) || "?").trim().slice(0, 1).toUpperCase();
+  if (p && p.pfp_url) return '<img class="' + (cls || "") + '" src="' + esc(p.pfp_url) + '" alt="" data-init="' + esc(n) + '" onerror="__avErr(this)">';
   return '<span class="init ' + (cls || "") + '">' + esc(n) + "</span>";
 }
+
+window.__avErr = function (img) {
+  const s = document.createElement("span");
+  s.className = "init " + (img.className || "");
+  s.textContent = img.getAttribute("data-init") || "?";
+  img.replaceWith(s);
+};
 
 function renderMe() {
   const el = document.getElementById("me");
@@ -156,7 +167,16 @@ function render() {
   }
   board.innerHTML = wants.map(w => {
     const mine = me && w.votes.some(v => v.fid === me.fid);
-    const stack = w.votes.slice(0, 6).map(v => avatar(v)).join("");
+    const shown = w.votes.slice(0, 8);
+    const stack = shown.map(v =>
+      '<button class="voter" data-profile="' + v.fid + '" data-user="' + esc(v.username) +
+      '" title="' + esc(v.display_name || v.username) + " (@" + esc(v.username) + ')">' + avatar(v) + "</button>"
+    ).join("") + (w.votes.length > shown.length ? '<span class="more">+' + (w.votes.length - shown.length) + "</span>" : "");
+    const names = w.votes.length
+      ? '<div class="names">' + w.votes.map(v =>
+          '<button data-profile="' + v.fid + '" data-user="' + esc(v.username) + '">' + esc(v.display_name || v.username) + "</button>"
+        ).join(", ") + "</div>"
+      : "";
     let status = "";
     if (w.status === "happening" && w.claim) {
       status = '<div class="status happening">Happening · ' + esc(fmtDate(w.claim.date, w.claim.time)) +
@@ -185,10 +205,11 @@ function render() {
       '<div class="row"><div class="stack">' + stack + '</div>' +
       '<div class="count">' + w.vote_count + " / " + THRESHOLD + ' <span class="dim">I\'m in</span></div>' +
       '<button class="vote' + (mine ? " in" : "") + '" data-vote="' + w.id + '">' + (mine ? "✓ You're in" : "I'm in") + "</button></div>" +
-      status + actions + "</div>";
+      names + status + actions + "</div>";
   }).join("");
 
   board.querySelectorAll("[data-vote]").forEach(b => b.addEventListener("click", () => vote(b.getAttribute("data-vote"))));
+  board.querySelectorAll("[data-profile]").forEach(b => b.addEventListener("click", () => openProfile(b.getAttribute("data-profile"), b.getAttribute("data-user"))));
   board.querySelectorAll("[data-claim]").forEach(b => b.addEventListener("click", () => {
     const f = document.getElementById("cf-" + b.getAttribute("data-claim"));
     if (f) f.classList.toggle("open");
@@ -246,6 +267,14 @@ async function claim(id) {
     render();
     toast("It's happening. Cast it so people know.");
   } catch (e) { toast(e.message); }
+}
+
+async function openProfile(fid, username) {
+  fid = Number(fid);
+  if (!fid || fid < 0) { toast("That's a guest vote — no profile to open."); return; }
+  try { await sdk.actions.viewProfile({ fid }); return; } catch (e) {}
+  const url = "https://farcaster.xyz/" + encodeURIComponent(username || "");
+  try { await sdk.actions.openUrl(url); } catch (e2) { window.open(url, "_blank"); }
 }
 
 async function castWant(id) {
