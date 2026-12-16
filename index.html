@@ -43,6 +43,7 @@
   .details{ color:var(--muted); font-size:13.5px; margin-top:3px; line-height:1.45; }
   .poster{ display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted); margin-top:9px; }
   .poster img,.poster .init{ width:20px; height:20px; border-radius:50%; object-fit:cover; }
+  .poster button{ display:flex; align-items:center; gap:7px; background:none; border:none; padding:0; color:inherit; font:inherit; cursor:pointer; }
   .poster .init{ background:var(--purple); color:#fff; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
   .sample{ font-size:10.5px; font-weight:800; letter-spacing:.08em; color:var(--deep);
     background:var(--soft); border-radius:6px; padding:2px 6px; margin-left:4px; }
@@ -106,6 +107,7 @@ const THRESHOLD = 5;
 let me = null;          // {fid, username, display_name, pfp_url}
 let wants = [];
 let claimingId = null;
+let inMiniApp = false;
 
 function guestIdentity() {
   let g = null;
@@ -201,7 +203,9 @@ function render() {
     return '<div class="card' + (w.status === "ready" ? " ready" : "") + '">' +
       '<div class="title">' + esc(w.title) + (w.sample ? '<span class="sample">SAMPLE</span>' : "") + "</div>" +
       (w.details ? '<div class="details">' + esc(w.details) + "</div>" : "") +
-      '<div class="poster">' + avatar(w.poster) + "<span>wanted by @" + esc(w.poster.username) + "</span></div>" +
+      '<div class="poster">' + (w.poster && w.poster.fid > 0
+        ? '<button data-profile="' + w.poster.fid + '" data-user="' + esc(w.poster.username) + '">' + avatar(w.poster) + "<span>wanted by @" + esc(w.poster.username) + "</span></button>"
+        : avatar(w.poster) + "<span>wanted by @" + esc(w.poster.username) + "</span>") + "</div>" +
       '<div class="row"><div class="stack">' + stack + '</div>' +
       '<div class="count">' + w.vote_count + " / " + THRESHOLD + ' <span class="dim">I\'m in</span></div>' +
       '<button class="vote' + (mine ? " in" : "") + '" data-vote="' + w.id + '">' + (mine ? "✓ You're in" : "I'm in") + "</button></div>" +
@@ -272,9 +276,10 @@ async function claim(id) {
 async function openProfile(fid, username) {
   fid = Number(fid);
   if (!fid || fid < 0) { toast("That's a guest vote — no profile to open."); return; }
-  try { await sdk.actions.viewProfile({ fid }); return; } catch (e) {}
-  const url = "https://farcaster.xyz/" + encodeURIComponent(username || "");
-  try { await sdk.actions.openUrl(url); } catch (e2) { window.open(url, "_blank"); }
+  if (inMiniApp) {
+    try { await sdk.actions.viewProfile({ fid }); return; } catch (e) {}
+  }
+  window.open("https://farcaster.xyz/" + encodeURIComponent(username || ""), "_blank");
 }
 
 async function castWant(id) {
@@ -320,6 +325,7 @@ document.getElementById("postForm").addEventListener("submit", async (ev) => {
   load();
   try {
     const inApp = await sdk.isInMiniApp();
+    inMiniApp = !!inApp;
     if (inApp) {
       const ctx = await sdk.context;
       if (ctx && ctx.user) {
